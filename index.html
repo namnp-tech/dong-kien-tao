@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Đồng Kiến Tạo</title>
+<meta name="claude:search" content="Website bán sách và ebook tiếng Việt: trang chủ giới thiệu cuốn sách nổi bật, kho sách có tìm kiếm và lọc, đọc thử, mục lục, giỏ hàng và thanh toán chuyển khoản bằng mã VietQR. Giao diện màu tím mực trên nền trắng, bìa sách vẽ bằng CSS đứng trên kệ. Giống một trang landing page bán ebook kiêm cửa hàng sách nhỏ.">
+<meta name="description" content="Sách và ebook viết kỹ, đọc là làm được. Đọc thử miễn phí, thanh toán bằng mã QR, nhận sách qua email.">
+<meta name="theme-color" content="#2a1d5c">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: ấm, rõ ràng, tin cậy như một hiệu sách nhỏ của người viết.
+   IDEA: tủ sách mực tím: kệ gỗ, gáy sách, bìa sách đứng ra trước.
+   PICTURE: bìa sách nổi bật 3D đứng trên kệ giữa các gáy sách khác.
+   COLOUR and TYPE: tím mực #2a1d5c chủ đạo, trắng giấy, đỏ son #e8453c cho giá/nút; Lora cho tựa, Be Vietnam Pro cho chữ.
+   LAYOUT: hero dải tím tràn viền, các dải nội dung 1240px, kho sách dạng lưới, giỏ hàng trượt bên phải. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#14111f);--bg2:light-dark(#f4f1fb,#1d1830);--ink:light-dark(#1d1a24,#ece8f6);--mute:light-dark(#5d5870,#a9a3bd);--line:light-dark(#e3dfee,#2f2946);--plum:#2a1d5c;--plum2:#3b2a7a;--red:#e8453c;--gold:#f2c14e;--card:light-dark(#fff,#1b1729)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Lora,Georgia,serif;line-height:1.12;text-wrap:balance;margin:0 0 .4em}
+h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px}
+a{color:inherit}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
+.alt{background:var(--bg2)}
+.lead{color:var(--mute);max-width:62ch;margin:0 0 28px}
+button,.btn{font:inherit;cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 22px;border-radius:999px;border:0;font-weight:600;text-decoration:none;white-space:nowrap;transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#d13a31}
+.btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn-sm{min-height:40px;padding:0 16px;font-size:14px}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:11px 14px;width:100%;min-height:46px}
+label{font-weight:500;font-size:14px;display:block;margin-bottom:12px}label input,label textarea{margin-top:4px}
+.price{white-space:nowrap;font-weight:700}.old{color:var(--mute);text-decoration:line-through;font-weight:400;font-size:.85em;white-space:nowrap}
+/* header */
+header{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--plum) 94%,transparent);backdrop-filter:blur(8px);color:#fff}
+.nav{display:flex;align-items:center;gap:20px;height:64px;padding:0 max(5vw,16px);max-width:1340px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:Lora,serif;font-weight:700;font-size:19px;white-space:nowrap}
+.nav nav{display:flex;gap:22px;margin-left:auto;font-size:15px}.nav nav a{text-decoration:none;opacity:.85}.nav nav a:hover{opacity:1}
+.cartbtn{position:relative;background:rgba(255,255,255,.12);color:#fff;border:0;border-radius:999px;height:44px;padding:0 16px;display:flex;align-items:center;gap:8px;font-weight:600}
+.cartbtn b{background:var(--red);border-radius:999px;min-width:22px;height:22px;font-size:12px;display:grid;place-items:center;padding:0 6px}
+@media(max-width:760px){.nav nav{display:none}.cartbtn{margin-left:auto}}
+/* hero */
+.hero{background:var(--plum);color:#fff;padding:clamp(28px,5vw,72px) max(5vw,16px) 0;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:end}
+.hero-text{padding-bottom:clamp(32px,5vw,72px)}
+.chip{display:inline-flex;gap:6px;align-items:center;background:rgba(255,255,255,.12);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:500}
+.hero h1{font-size:clamp(34px,5vw,56px);margin:16px 0 12px;line-height:1.05}
+.hero .sub{font-size:18px;opacity:.85;max-width:44ch;margin:0 0 20px}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.facts span{border:1px solid rgba(255,255,255,.3);border-radius:8px;padding:4px 10px;font-size:14px}
+.buy{display:flex;flex-wrap:wrap;align-items:center;gap:14px 18px}
+.buy .price{font-size:34px;font-family:Lora,serif;color:var(--gold)}
+.save{background:var(--red);color:#fff;border-radius:6px;font-size:13px;font-weight:700;padding:2px 8px}
+.stage{position:relative;height:clamp(340px,40vw,470px)}
+.stage svg{position:absolute;inset:auto 0 0 0;width:100%;height:100%}
+.hero-book .cover{box-shadow:inset 0 0 0 1px rgba(255,255,255,.28),20px 26px 44px rgba(0,0,0,.55)}
+.hero-book{position:absolute;left:50%;bottom:58px;width:clamp(170px,19vw,240px);transform:translateX(-50%) perspective(900px) rotateY(-16deg);transform-style:preserve-3d;cursor:pointer;animation:float 6s ease-in-out infinite}
+@keyframes float{50%{transform:translateX(-50%) perspective(900px) rotateY(-10deg) translateY(-8px)}}
+@media(prefers-reduced-motion:reduce){.hero-book{animation:none}html{scroll-behavior:auto}}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.hero-text{padding-bottom:0}.stage{height:330px}}
+/* cover */
+.cover{position:relative;aspect-ratio:2/3;border-radius:3px 8px 8px 3px;overflow:hidden;color:#fff;box-shadow:0 1px 0 rgba(255,255,255,.2) inset,6px 10px 24px rgba(10,5,30,.35);container-type:inline-size;background:var(--c)}
+.cover img{width:100%;height:100%;object-fit:cover;display:block}
+.cover::before{content:"";position:absolute;inset:0 auto 0 0;width:7%;background:linear-gradient(90deg,rgba(0,0,0,.28),rgba(255,255,255,.12) 60%,transparent);z-index:2}
+.cv{position:absolute;inset:0;display:flex;flex-direction:column;padding:12cqw 10cqw 9cqw 14cqw;background:radial-gradient(120% 80% at 100% 0,rgba(255,255,255,.16),transparent 60%)}
+.cv .k{font-size:5.6cqw;letter-spacing:.02em;opacity:.8;border-top:1.5px solid rgba(255,255,255,.55);padding-top:3cqw}
+.cv .t{font-family:Lora,serif;font-weight:700;font-size:11cqw;line-height:1.08;margin-top:6cqw;text-wrap:balance}
+.cv .s{font-size:5.4cqw;opacity:.85;margin-top:4cqw;line-height:1.35}
+.cv .a{margin-top:auto;font-size:6cqw;font-weight:600}
+.cv .m{position:absolute;right:9cqw;bottom:9cqw;width:13cqw;height:13cqw;border-radius:50%;border:1.5px solid rgba(255,255,255,.6);display:grid;place-items:center;font-family:Lora,serif;font-size:6cqw}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;counter-reset:s}
+.step{display:flex;gap:14px;align-items:center;font-weight:500}
+.step i{flex:none;width:44px;height:44px;border-radius:50%;background:var(--plum2);color:#fff;display:grid;place-items:center;font-style:normal;font-family:Lora,serif;font-weight:700}
+@media(max-width:600px){.steps{grid-template-columns:1fr}}
+/* highlights + sample */
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:2px;background:var(--line);border-radius:16px;overflow:hidden;margin-bottom:56px}
+.hl div{background:var(--card);padding:22px}.hl b{display:block;font-family:Lora,serif;font-size:19px;margin-bottom:4px;color:var(--plum2)}
+:root[data-theme=dark] .hl b{color:#b9a8ff}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .hl b{color:#b9a8ff}}
+.hl p{margin:0;color:var(--mute);font-size:15px}
+.two{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:start}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.reel{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 16px}
+.page{flex:none;width:min(300px,78vw);aspect-ratio:1/1.414;scroll-snap-align:start;background:#fffdf8;color:#2a2633;border-radius:4px;box-shadow:0 6px 24px rgba(20,10,50,.14);padding:26px 24px;font:14px/1.6 Lora,serif;white-space:pre-line;position:relative;overflow:hidden}
+.page img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.page small{position:absolute;bottom:12px;left:0;right:0;text-align:center;color:#999;font:12px "Be Vietnam Pro"}
+.page .wm{position:absolute;bottom:34px;right:-30px;transform:rotate(-30deg);color:rgba(232,69,60,.18);font:700 20px "Be Vietnam Pro"}
+.reelnav{display:flex;gap:8px}
+.reelnav button{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:18px}
+.toc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.toc li{padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.toc li.part{font-weight:700;font-family:Lora,serif;font-size:17px;padding-top:18px;color:var(--plum2);border-bottom:0}
+:root[data-theme=dark] .toc li.part{color:#b9a8ff}
+/* catalog */
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:28px}
+.tools input{max-width:320px}.tools select{width:auto}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pills button{min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:14px}
+.pills button[aria-pressed=true]{background:var(--plum2);border-color:var(--plum2);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:36px 26px}
+.card{display:flex;flex-direction:column;gap:10px}
+.card .cover{cursor:pointer;transition:transform .25s}.card .cover:hover{transform:translateY(-6px) rotate(-1deg)}
+.card h3{font-size:18px;margin:4px 0 0;cursor:pointer}
+.card .meta{font-size:13px;color:var(--mute)}
+.card .row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:auto;flex-wrap:wrap}
+.tag{position:absolute;top:10px;right:-4px;z-index:3;background:var(--gold);color:#2a1d5c;font-size:12px;font-weight:700;padding:3px 10px;border-radius:4px 0 0 4px}
+.soon{filter:saturate(.5);opacity:.85}
+.empty{padding:40px;text-align:center;color:var(--mute);border:1.5px dashed var(--line);border-radius:16px}
+.note{font-size:13px;color:var(--mute);margin-top:24px}
+/* author */
+.author{display:grid;grid-template-columns:220px minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.avatar{aspect-ratio:1;border-radius:50%;background:var(--plum2);color:#fff;display:grid;place-items:center;font:700 64px Lora,serif;overflow:hidden;box-shadow:0 0 0 10px var(--bg2)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.stats{display:flex;flex-wrap:wrap;gap:28px;margin:20px 0}
+.stats b{display:block;font:700 30px Lora,serif;color:var(--red)}.stats span{font-size:14px;color:var(--mute)}
+.links{display:flex;flex-wrap:wrap;gap:10px}
+@media(max-width:700px){.author{grid-template-columns:1fr}.avatar{width:160px}}
+/* freebie */
+.free{background:var(--red);color:#fff}
+.free .wrap{display:flex;flex-wrap:wrap;gap:20px 40px;align-items:center;justify-content:space-between}
+.free form{display:flex;gap:10px;flex:1 1 360px;max-width:520px}
+.free input{border:0}.free .btn{background:var(--plum);color:#fff}
+@media(max-width:500px){.free form{flex-direction:column}}
+/* faq */
+details{border-bottom:1px solid var(--line);padding:4px 0}
+summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:16px;padding:16px 0;font-weight:600;font-size:17px}
+summary::after{content:"+";font-size:24px;line-height:1;color:var(--red)}details[open] summary::after{content:"−"}
+details p{margin:0 0 18px;color:var(--mute);max-width:70ch}
+/* footer */
+footer{background:var(--plum);color:#d9d3ee;padding:48px max(5vw,16px) 28px;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px}
+footer a{text-decoration:none}footer a:hover{text-decoration:underline}
+footer .copy{grid-column:1/-1;border-top:1px solid rgba(255,255,255,.15);padding-top:18px;font-size:13px;opacity:.7}
+/* drawer + modal */
+.shade{position:fixed;inset:0;background:rgba(15,8,35,.55);z-index:50;display:none}
+.shade.on{display:block}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);background:var(--bg);z-index:60;transform:translateX(100%);transition:transform .3s;display:flex;flex-direction:column}
+.drawer.on{transform:none}
+.dhead{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line)}
+.x{width:44px;height:44px;border-radius:50%;border:0;background:var(--bg2);color:var(--ink);font-size:22px}
+.items{flex:1;overflow:auto;padding:8px 20px}
+.it{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:center;font-size:14px}
+.it b{display:block;font-size:15px}
+.qty{display:flex;align-items:center;gap:6px;margin-top:6px}.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.rm{border:0;background:none;color:var(--mute);text-decoration:underline;font-size:13px;padding:8px 0}
+.dfoot{padding:16px 20px;border-top:1px solid var(--line)}
+.sum{display:flex;justify-content:space-between;margin-bottom:6px}.sum.total{font-size:20px;font-weight:700;margin:10px 0 14px}
+.modal{position:fixed;inset:0;z-index:70;display:none;place-items:center;padding:16px;overflow:auto}
+.modal.on{display:grid}
+.box{background:var(--bg);border-radius:20px;width:min(920px,100%);max-height:calc(100dvh - 32px);overflow:auto;position:relative;padding:clamp(20px,3vw,36px)}
+.box.narrow{width:min(520px,100%)}
+.box h2{padding-right:44px}
+.box>.x{position:absolute;top:12px;right:12px;z-index:5}
+.detail{display:grid;grid-template-columns:240px minmax(0,1fr);gap:32px}
+@media(max-width:680px){.detail{grid-template-columns:1fr}.detail .cover{width:180px}}
+.bank{border:1.5px solid var(--line);border-radius:14px;padding:6px 16px;margin:14px 0}
+.bank div{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bank div:last-child{border:0}.bank span{color:var(--mute)}.bank b{flex:1;text-align:right;overflow-wrap:anywhere}
+.cp{border:0;background:var(--bg2);color:var(--ink);border-radius:8px;padding:6px 10px;font-size:12px;min-height:32px}
+.qr{width:220px;margin:6px auto;background:#fff;padding:10px;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.1)}.qr svg{display:block;width:100%;height:auto}
+.center{text-align:center}
+.ok{font-size:48px;color:#1b9a59}
+.err{color:var(--red);font-size:14px;min-height:20px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,120px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:999px;z-index:90;transition:transform .3s;font-size:14px}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <a class="logo" href="#top" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="5" width="6" height="21" rx="1.5" fill="#f2c14e"/><rect x="10" y="3" width="6" height="23" rx="1.5" fill="#fff"/><rect x="17.5" y="6" width="6" height="20" rx="1.5" fill="#e8453c" transform="rotate(10 20 16)"/></svg><span id="shopName">Tủ Sách</span></a>
+  <nav><a href="#sach">Kho sách</a><a href="#doc-thu">Đọc thử</a><a href="#tac-gia">Tác giả</a><a href="#hoi-dap">Hỏi đáp</a></nav>
+  <button class="cartbtn" id="openCart" aria-label="Mở giỏ hàng"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h2l2 11h10l2-8H7"/><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/></svg>Giỏ <b id="count">0</b></button>
+</div></header>
+
+<main id="top">
+<section class="hero" id="hero"></section>
+
+<section class="band" style="padding-block:28px;border-bottom:1px solid var(--line)"><div class="wrap steps">
+  <div class="step"><i>1</i>Chọn sách, điền tên và email</div>
+  <div class="step"><i>2</i>Quét mã QR chuyển khoản</div>
+  <div class="step"><i>3</i>Nhận sách qua email hoặc giao tận nơi</div>
+</div></section>
+
+<section class="band" id="doc-thu"><div class="wrap" id="feature"></div></section>
+
+<section class="band alt" id="sach"><div class="wrap">
+  <h2>Kho sách</h2>
+  <p class="lead">Tất cả sách đang bán và sắp ra mắt. Bấm vào bìa để xem mục lục và đọc thử.</p>
+  <div class="tools">
+    <input id="q" type="search" placeholder="Tìm tên sách, chủ đề…" aria-label="Tìm sách">
+    <div class="pills" id="cats"></div>
+    <select id="sort" aria-label="Sắp xếp"><option value="">Nổi bật</option><option value="low">Giá thấp đến cao</option><option value="high">Giá cao đến thấp</option><option value="az">Tên A đến Z</option></select>
+  </div>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="sampleNote">Đang hiển thị sách mẫu. Thay bằng sách của bạn trong books.js hoặc trang admin.html.</p>
+</div></section>
+
+<section class="band" id="tac-gia"><div class="wrap author" id="author"></div></section>
+
+<section class="band free" id="qua-tang"><div class="wrap">
+  <div><h2 id="freeT" style="margin-bottom:6px"></h2><p id="freeP" style="margin:0;opacity:.9;max-width:52ch"></p></div>
+  <form id="freeForm"><input type="email" required placeholder="Email của bạn" aria-label="Email nhận quà"><button class="btn">Nhận miễn phí</button></form>
+</div></section>
+
+<section class="band alt" id="hoi-dap"><div class="wrap" style="max-width:860px">
+  <h2>Hỏi đáp</h2><div id="faq"></div>
+</div></section>
+</main>
+
+<footer><div class="wrap" id="foot"></div></footer>
+
+<div class="shade" id="shade"></div>
+<aside class="drawer" id="drawer" aria-label="Giỏ hàng">
+  <div class="dhead"><h3 style="margin:0">Giỏ hàng</h3><button class="x" data-close aria-label="Đóng">×</button></div>
+  <div class="items" id="items"></div>
+  <div class="dfoot" id="dfoot"></div>
+</aside>
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="box" id="box"></div></div>
+<div class="toast" id="toast"></div>
+
+<script src="books.js"></script>
+<script src="qrcode.js"></script>
+<script>
+{
+const S = window.SHOP || {}, B = window.BOOKS || [];
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const vnd = n => Number(n || 0).toLocaleString('vi-VN') + 'đ';
+const byId = id => B.find(b => b.id === id);
+const STATUS = {selling:'', soon:'Sắp ra mắt', writing:'Đang viết'};
+const FMT = {ebook:'Ebook PDF', print:'Sách in'};
+const store = {get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cart = store.get('dkt-cart', []).filter(c => byId(c.id) && byId(c.id).status === 'selling');
+
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2200)}
+function initials(n){return String(n||'?').trim().split(/\s+/).slice(-1)[0].charAt(0).toUpperCase()}
+
+function cover(b){
+  if (b.cover) return `<div class="cover" style="--c:${esc(b.color||'#3b2a7a')}"><img src="${esc(b.cover)}" alt="Bìa sách ${esc(b.title)}" loading="lazy"></div>`;
+  return `<div class="cover" style="--c:${esc(b.color||'#3b2a7a')}" role="img" aria-label="Bìa sách ${esc(b.title)}"><div class="cv">
+    <div class="k">${esc(b.category||FMT[b.format]||'')}</div><div class="t">${esc(b.title)}</div>
+    ${b.subtitle?`<div class="s">${esc(b.subtitle)}</div>`:''}<div class="a">${esc(b.author||'')}</div><div class="m">${esc(initials(S.name))}</div></div></div>`;
+}
+function pct(b){return b.oldPrice>b.price&&b.price?Math.round(100-b.price*100/b.oldPrice):0}
+
+/* ---------- hero ---------- */
+const F = byId(S.featuredId) || B.find(b=>b.status==='selling') || B[0];
+function shelf(){
+  const sp = B.filter(b=>b!==F).concat(B).slice(0,9);
+  const W=600, base=410; let x=20, out='';
+  const hs=[300,260,320,280,240,310,270,290,250];
+  sp.forEach((b,i)=>{ if(x>200&&x<400){x=410} const w=30+(i%3)*8,h=hs[i%hs.length]*.62;
+    out+=`<g><rect x="${x}" y="${base-h}" width="${w}" height="${h}" rx="3" fill="${esc(b.color||'#555')}"/><rect x="${x}" y="${base-h}" width="${w}" height="${h}" rx="3" fill="url(#sh)"/><rect x="${x+5}" y="${base-h+18}" width="${w-10}" height="3" fill="rgba(255,255,255,.55)"/><rect x="${x+5}" y="${base-34}" width="${w-10}" height="3" fill="rgba(255,255,255,.4)"/></g>`;
+    x+=w+4; });
+  return `<svg viewBox="0 0 ${W} 470" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><defs><linearGradient id="sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity=".2"/></linearGradient><radialGradient id="glow" cx=".5" cy=".55" r=".5"><stop offset="0" stop-color="#f2c14e" stop-opacity=".35"/><stop offset="1" stop-color="#f2c14e" stop-opacity="0"/></radialGradient></defs>
+  <ellipse cx="300" cy="250" rx="260" ry="220" fill="url(#glow)"/>${out}
+  <rect x="0" y="${base}" width="${W}" height="16" fill="#8a5a3b"/><rect x="0" y="${base}" width="${W}" height="3" fill="#b07a52"/><rect x="0" y="${base+16}" width="${W}" height="60" fill="#1f1545"/></svg>`;
+}
+function renderHero(){
+  if(!F){$('#hero').innerHTML='<div class="wrap"><h1>Chưa có sách</h1></div>';return}
+  const p=pct(F);
+  $('#hero').innerHTML=`<div class="wrap"><div class="hero-text">
+    <span class="chip">${esc(FMT[F.format]||'')}${F.pages?' · '+esc(F.pages)+' trang':''}${F.badge?' · '+esc(F.badge):''}</span>
+    <h1>${esc(F.title)}</h1><p class="sub">${esc(F.subtitle||F.description||'')}</p>
+    ${(F.facts||[]).length?`<div class="facts">${F.facts.map(f=>`<span>${esc(f)}</span>`).join('')}</div>`:''}
+    <div class="buy">${F.status==='selling'?`<span class="price">${vnd(F.price)}</span>${F.oldPrice>F.price?`<span><span class="old">${vnd(F.oldPrice)}</span> <span class="save">−${p}%</span></span>`:''}`:`<span class="chip">${esc(STATUS[F.status])}</span>`}</div>
+    <div class="buy" style="margin-top:20px">${F.status==='selling'?`<button class="btn btn-red" data-buy="${esc(F.id)}">Mua ngay</button>`:''}<a class="btn btn-ghost" href="#doc-thu">Đọc thử</a></div>
+  </div><div class="stage">${shelf()}<div class="hero-book" data-open="${esc(F.id)}" title="Xem chi tiết">${cover(F)}</div></div></div>`;
+}
+
+/* ---------- feature: highlights, samples, toc ---------- */
+function pages(b){
+  const imgs=(b.samples||[]).map((s,i)=>`<div class="page"><img src="${esc(s)}" alt="Trang đọc thử ${i+1}" loading="lazy"></div>`);
+  const txt=(b.sampleText||[]).map((t,i)=>`<div class="page">${esc(t)}<span class="wm">${esc(S.name||'')}</span><small>${i+1}</small></div>`);
+  return imgs.concat(txt).join('');
+}
+function tocList(b){return (b.toc||[]).map(t=>t.startsWith('# ')?`<li class="part">${esc(t.slice(2))}</li>`:`<li>${esc(t)}</li>`).join('')}
+function renderFeature(){
+  if(!F) return;
+  const hl=F.highlights||[], pg=pages(F);
+  $('#feature').innerHTML=`${hl.length?`<h2>Mỗi bài một nhịp</h2><p class="lead">${esc(F.description||'')}</p><div class="hl">${hl.map(h=>`<div><b>${esc(h.t)}</b><p>${esc(h.d)}</p></div>`).join('')}</div>`:''}
+  <div class="two"><div>
+    <div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><div><h2>Đọc thử</h2><p class="lead" style="margin-bottom:16px">Vài trang đầu của cuốn <i>${esc(F.title)}</i>.</p></div>${pg?`<div class="reelnav"><button data-reel="-1" aria-label="Trang trước">‹</button><button data-reel="1" aria-label="Trang sau">›</button></div>`:''}</div>
+    ${pg?`<div class="reel" id="reel" tabindex="0">${pg}</div>`:'<div class="empty">Trang đọc thử sẽ có sớm.</div>'}
+  </div><div><h2>Mục lục</h2>${(F.toc||[]).length?`<ul class="toc">${tocList(F)}</ul>`:'<p class="lead">Đang cập nhật.</p>'}
+  ${F.status==='selling'?`<button class="btn btn-red" style="margin-top:24px" data-buy="${esc(F.id)}">Mua ${esc(F.title)} · ${vnd(F.price)}</button>`:''}</div></div>`;
+}
+
+/* ---------- catalog ---------- */
+let cat='Tất cả';
+function renderCats(){const cs=['Tất cả',...new Set(B.map(b=>b.category).filter(Boolean))];$('#cats').innerHTML=cs.map(c=>`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join('')}
+function card(b){
+  const sell=b.status==='selling';
+  return `<article class="card ${sell?'':'soon'}"><div style="position:relative" data-open="${esc(b.id)}">${b.badge?`<span class="tag">${esc(b.badge)}</span>`:''}${cover(b)}</div>
+  <div class="meta">${esc(FMT[b.format]||'')}${b.pages?' · '+esc(b.pages)+' trang':''}</div>
+  <h3 data-open="${esc(b.id)}">${esc(b.title)}</h3>
+  <div class="row">${sell?`<span><span class="price">${vnd(b.price)}</span> ${b.oldPrice>b.price?`<span class="old">${vnd(b.oldPrice)}</span>`:''}</span><button class="btn btn-red btn-sm" data-add="${esc(b.id)}">Thêm vào giỏ</button>`:`<span class="chip" style="background:var(--bg);border:1px solid var(--line)">${esc(STATUS[b.status]||'')}</span>`}</div></article>`;
+}
+function norm(s){return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase()}
+function renderGrid(){
+  const q=norm($('#q').value), so=$('#sort').value;
+  let l=B.filter(b=>(cat==='Tất cả'||b.category===cat)&&(!q||norm([b.title,b.subtitle,b.category,b.author,b.description].join(' ')).includes(q)));
+  const rank=b=>b.status==='selling'?0:1;
+  l.sort((a,b)=>rank(a)-rank(b)||(so==='low'?a.price-b.price:so==='high'?b.price-a.price:so==='az'?a.title.localeCompare(b.title,'vi'):0));
+  $('#grid').innerHTML=l.length?l.map(card).join(''):`<div class="empty" style="grid-column:1/-1">Không tìm thấy sách phù hợp.</div>`;
+}
+
+/* ---------- author, freebie, faq, footer ---------- */
+function renderRest(){
+  const A=S.author||{};
+  $('#author').innerHTML=`<div class="avatar">${A.photo?`<img src="${esc(A.photo)}" alt="${esc(A.name)}">`:esc(initials(A.name))}</div><div>
+   <p style="margin:0;color:var(--red);font-weight:600">Về tác giả</p><h2>${esc(A.name||'')}</h2><p style="color:var(--mute);margin-top:-6px">${esc(A.title||'')}</p>
+   ${(A.bio||[]).map(p=>`<p>${esc(p)}</p>`).join('')}
+   ${(A.stats||[]).length?`<div class="stats">${A.stats.map(s=>`<div><b>${esc(s.value)}</b><span>${esc(s.label)}</span></div>`).join('')}</div>`:''}
+   <div class="links">${(A.links||[]).map(l=>`<a class="btn btn-ghost btn-sm" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div></div>`;
+  const fr=S.freebie||{};
+  if(!fr.title) $('#qua-tang').remove(); else {$('#freeT').textContent=fr.title;$('#freeP').textContent=fr.text||''}
+  $('#faq').innerHTML=(S.faq||[]).map(f=>`<details><summary>${esc(f.q)}</summary><p>${esc(f.a)}</p></details>`).join('');
+  const C=S.contact||{}, y=new Date().getFullYear();
+  $('#foot').innerHTML=`<div><div class="logo" style="color:#fff">${esc(S.name)}</div><p style="margin:8px 0 0">${esc(S.tagline||'')}</p></div>
+   <div><b style="color:#fff">Liên hệ</b><br>${C.email?`Email: <a href="mailto:${esc(C.email)}">${esc(C.email)}</a><br>`:''}${C.zalo?`Zalo: <a href="https://zalo.me/${esc(C.zalo)}" target="_blank" rel="noopener">${esc(C.zalo)}</a><br>`:''}${C.website?`<a href="${esc(C.website)}" target="_blank" rel="noopener">${esc(C.website.replace(/^https?:\/\//,''))}</a>`:''}</div>
+   <div><b style="color:#fff">Theo dõi</b><br>${C.facebook?`<a href="${esc(C.facebook)}" target="_blank" rel="noopener">Facebook</a><br>`:''}${C.youtube?`<a href="${esc(C.youtube)}" target="_blank" rel="noopener">YouTube</a>`:''}</div>
+   <div><b style="color:#fff">Mua sách</b><br><a href="#sach">Kho sách</a><br><a href="#hoi-dap">Hỏi đáp</a></div>
+   <div class="copy">© ${y} ${esc(S.name)}. Bảo lưu mọi quyền.</div>`;
+  document.title=S.name||document.title; $('#shopName').textContent=S.name||'';
+  if(!B.some(b=>/Tên tác giả/.test(b.author))) $('#sampleNote').remove();
+}
+
+/* ---------- detail modal ---------- */
+function openModal(html,narrow){$('#box').className='box'+(narrow?' narrow':'');$('#box').innerHTML=`<button class="x" data-close aria-label="Đóng">×</button>`+html;$('#modal').classList.add('on');$('#shade').classList.add('on');document.body.style.overflow='hidden';setTimeout(()=>$('#box .x').focus(),30)}
+function closeAll(){$('#modal').classList.remove('on');$('#drawer').classList.remove('on');$('#shade').classList.remove('on');document.body.style.overflow='';if(location.hash.startsWith('#sach-')){try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}}
+function showBook(id){
+  const b=byId(id); if(!b) return; const pg=pages(b), sell=b.status==='selling';
+  openModal(`<div class="detail"><div>${cover(b)}</div><div>
+   <span class="chip" style="background:var(--bg2)">${esc(FMT[b.format]||'')}${b.pages?' · '+esc(b.pages)+' trang':''}</span>
+   <h2 style="margin-top:12px">${esc(b.title)}</h2><p style="color:var(--mute);margin-top:-4px">${esc(b.subtitle||'')}</p>
+   <p>${esc(b.description||'')}</p>
+   ${(b.facts||[]).length?`<p style="color:var(--mute);font-size:14px">${b.facts.map(esc).join(' · ')}</p>`:''}
+   <div class="buy" style="margin:18px 0">${sell?`<span class="price" style="font-size:28px">${vnd(b.price)}</span>${b.oldPrice>b.price?`<span class="old">${vnd(b.oldPrice)}</span> <span class="save">−${pct(b)}%</span>`:''}<button class="btn btn-red" data-buy="${esc(b.id)}">Mua ngay</button><button class="btn btn-ghost" data-add="${esc(b.id)}">Thêm vào giỏ</button>`:`<span class="chip" style="background:var(--bg2)">${esc(STATUS[b.status]||'')}</span>`}</div>
+  </div></div>
+  ${pg?`<h3 style="margin-top:28px">Đọc thử</h3><div class="reel">${pg}</div>`:''}
+  ${(b.toc||[]).length?`<h3 style="margin-top:20px">Mục lục</h3><ul class="toc">${tocList(b)}</ul>`:''}`);
+}
+
+/* ---------- cart ---------- */
+function saveCart(){store.set('dkt-cart',cart);$('#count').textContent=cart.reduce((s,c)=>s+c.qty,0);renderCart()}
+function add(id,silent){const b=byId(id);if(!b||b.status!=='selling')return;const c=cart.find(c=>c.id===id);if(c){if(b.format==='print')c.qty++}else cart.push({id,qty:1});saveCart();if(!silent)toast('Đã thêm “'+b.title+'” vào giỏ')}
+function totals(list){const sub=list.reduce((s,c)=>s+byId(c.id).price*c.qty,0),ship=list.some(c=>byId(c.id).format==='print')?(S.shippingFee||0):0;return{sub,ship,total:sub+ship}}
+function renderCart(){
+  if(!cart.length){$('#items').innerHTML='<div class="empty" style="margin-top:20px">Giỏ hàng đang trống.<br><a href="#sach" data-close>Xem kho sách</a></div>';$('#dfoot').innerHTML='';return}
+  $('#items').innerHTML=cart.map(c=>{const b=byId(c.id);return `<div class="it"><div style="width:56px">${cover(b)}</div><div><b>${esc(b.title)}</b>${esc(FMT[b.format])}
+   ${b.format==='print'?`<div class="qty"><button data-q="${esc(b.id)}" data-d="-1" aria-label="Bớt">−</button><span>${c.qty}</span><button data-q="${esc(b.id)}" data-d="1" aria-label="Thêm">+</button></div>`:''}
+   <br><button class="rm" data-rm="${esc(b.id)}">Xoá</button></div><span class="price">${vnd(b.price*c.qty)}</span></div>`}).join('');
+  const t=totals(cart);
+  $('#dfoot').innerHTML=`<div class="sum"><span>Tạm tính</span><span class="price">${vnd(t.sub)}</span></div>${t.ship?`<div class="sum"><span>Phí giao sách in</span><span class="price">${vnd(t.ship)}</span></div>`:''}
+   <div class="sum total"><span>Tổng cộng</span><span class="price">${vnd(t.total)}</span></div><button class="btn btn-red" style="width:100%" id="checkout">Thanh toán</button>`;
+}
+function openCart(){$('#drawer').classList.add('on');$('#shade').classList.add('on')}
+
+/* ---------- checkout + VietQR ---------- */
+function tlv(id,v){v=String(v);return id+String(v.length).padStart(2,'0')+v}
+function crc16(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=(c&0x8000)?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,'0')}
+function vietqr(amount,memo){const k=S.bank||{};const mai=tlv('00','A000000727')+tlv('01',tlv('00',k.bin)+tlv('01',k.account))+tlv('02','QRIBFTTA');
+  const p=tlv('00','01')+tlv('01','12')+tlv('38',mai)+tlv('53','704')+(amount?tlv('54',Math.round(amount)):'')+tlv('58','VN')+tlv('62',tlv('08',memo))+'6304';return p+crc16(p)}
+function qrSvg(text){try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}catch(e){return '<p>Không tạo được mã QR. Vui lòng chuyển khoản theo thông tin bên dưới.</p>'}}
+function code(){const a='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let s='';for(let i=0;i<6;i++)s+=a[Math.floor(Math.random()*a.length)];return (S.orderPrefix||'DH')+s}
+let order=null;
+function checkout(list){
+  if(!list.length)return; const t=totals(list), ship=list.some(c=>byId(c.id).format==='print'), me=store.get('dkt-me',{});
+  openModal(`<h2>Thông tin nhận sách</h2><p style="color:var(--mute);margin-top:-4px">${list.map(c=>esc(byId(c.id).title)+(c.qty>1?' × '+c.qty:'')).join(', ')} · <b class="price" style="color:var(--ink)">${vnd(t.total)}</b></p>
+   <form id="co" novalidate><label>Họ và tên<input name="name" required autocomplete="name" value="${esc(me.name)}"></label>
+   <label>Email nhận link tải sách<input name="email" type="email" required autocomplete="email" value="${esc(me.email)}"></label>
+   <label>Số điện thoại / Zalo${ship?'':' (không bắt buộc)'}<input name="phone" type="tel" ${ship?'required':''} autocomplete="tel" value="${esc(me.phone)}"></label>
+   ${ship?`<label>Địa chỉ giao sách<textarea name="addr" required rows="2" autocomplete="street-address">${esc(me.addr)}</textarea></label>`:''}
+   <label style="display:flex;gap:10px;align-items:flex-start;font-weight:400"><input type="checkbox" name="own" required style="width:20px;min-height:20px;margin-top:3px;flex:none"> Tôi mua để tự dùng và đồng ý không chia sẻ lại file sách.</label>
+   <div class="err" id="coErr"></div><button class="btn btn-red" style="width:100%">Lấy mã QR thanh toán</button></form>`,true);
+  $('#co').onsubmit=e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+    if(!d.name||!/^\S+@\S+\.\S+$/.test(d.email||'')||(ship&&(!d.phone||!d.addr))||!d.own){$('#coErr').textContent='Vui lòng điền đủ thông tin và tick ô xác nhận.';return}
+    store.set('dkt-me',{name:d.name,email:d.email,phone:d.phone,addr:d.addr});
+    order={code:code(),items:list.map(c=>({id:c.id,title:byId(c.id).title,qty:c.qty,price:byId(c.id).price})),...t,...d,time:new Date().toLocaleString('vi-VN')};
+    sendOrder(order);pay()};
+}
+function sendOrder(o){if(!S.orderEndpoint)return;try{fetch(S.orderEndpoint,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify(o)}).catch(()=>{})}catch(e){}}
+function pay(){
+  const k=S.bank||{}, o=order;
+  openModal(`<div class="center"><h2 style="margin-bottom:4px">Quét mã để thanh toán</h2><p style="color:var(--mute);margin:0">Mở app ngân hàng, chọn Quét QR. Số tiền và nội dung đã điền sẵn.</p>
+   <div class="qr">${qrSvg(vietqr(o.total,o.code))}</div></div>
+   <div class="bank"><div><span>Ngân hàng</span><b>${esc(k.name)}</b></div><div><span>Số tài khoản</span><b>${esc(k.account)}</b><button class="cp" data-copy="${esc(k.account)}">Chép</button></div>
+   ${k.holder?`<div><span>Chủ tài khoản</span><b>${esc(k.holder)}</b></div>`:''}<div><span>Số tiền</span><b class="price" style="color:var(--red)">${vnd(o.total)}</b><button class="cp" data-copy="${o.total}">Chép</button></div>
+   <div><span>Nội dung</span><b>${esc(o.code)}</b><button class="cp" data-copy="${esc(o.code)}">Chép</button></div></div>
+   <p style="font-size:14px;color:var(--mute)">Giữ đúng nội dung <b>${esc(o.code)}</b> để đơn được xác nhận nhanh. Sách gửi tới <b>${esc(o.email)}</b>.</p>
+   <button class="btn btn-red" style="width:100%" id="paid">Tôi đã chuyển khoản</button>`,true);
+}
+function done(){
+  const o=order,C=S.contact||{}; cart=cart.filter(c=>!o.items.some(i=>i.id===c.id));saveCart();
+  const msg=`Chào ${S.name}, tôi đã chuyển khoản đơn ${o.code} (${vnd(o.total)}). Email: ${o.email}`;
+  openModal(`<div class="center"><div class="ok">✓</div><h2>Cảm ơn ${esc(o.name)}!</h2><p>Mã đơn của bạn: <b>${esc(o.code)}</b>. Khi tiền về, link tải sách sẽ được gửi tới <b>${esc(o.email)}</b>${o.addr?' và sách in sẽ được giao tới địa chỉ của bạn':''}.</p>
+   <p style="color:var(--mute);font-size:14px">Muốn nhận nhanh hơn? Nhắn Zalo ${esc(C.zalo||'')} kèm mã đơn.</p>
+   <div class="buy" style="justify-content:center">${C.zalo?`<a class="btn btn-red" href="https://zalo.me/${esc(C.zalo)}" target="_blank" rel="noopener">Nhắn Zalo xác nhận</a>`:''}<button class="btn btn-ghost" data-copy="${esc(msg)}">Chép tin nhắn</button></div></div>`,true);
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-open],[data-add],[data-buy],[data-close],[data-cat],[data-rm],[data-q],[data-copy],[data-reel],#checkout,#paid,#openCart');
+  if(!t) return; const d=t.dataset;
+  if(d.close!==undefined||t.matches('[data-close]')) return closeAll();
+  if(d.open) return showBook(d.open);
+  if(d.add) return add(d.add);
+  if(d.buy) return checkout([{id:d.buy,qty:1}]);
+  if(d.cat){cat=d.cat;renderCats();return renderGrid()}
+  if(d.rm){cart=cart.filter(c=>c.id!==d.rm);return saveCart()}
+  if(d.q){const c=cart.find(c=>c.id===d.q);c.qty=Math.max(1,c.qty+ +d.d);return saveCart()}
+  if(d.copy!==undefined){navigator.clipboard?.writeText(d.copy).then(()=>toast('Đã chép'),()=>toast('Không chép được, hãy chép tay'));return}
+  if(d.reel){const r=t.closest('.wrap,.box').querySelector('.reel');r.scrollBy({left:(+d.reel)*r.clientWidth*.8,behavior:'smooth'});return}
+  if(t.id==='checkout'){$('#drawer').classList.remove('on');return checkout(cart)}
+  if(t.id==='paid') return done();
+  if(t.id==='openCart') return openCart();
+});
+$('#shade').onclick=closeAll;
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeAll()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAll();const r=document.activeElement;if(r&&r.classList.contains('reel')&&/Arrow(Left|Right)/.test(e.key)){r.scrollBy({left:(e.key==='ArrowRight'?1:-1)*r.clientWidth*.8,behavior:'smooth'})}});
+$('#q').oninput=renderGrid;$('#sort').onchange=renderGrid;
+$('#freeForm').onsubmit=e=>{e.preventDefault();const em=e.target.querySelector('input').value;sendOrder.call(null,{type:'freebie',email:em,time:new Date().toLocaleString('vi-VN')});
+  const u=(S.freebie||{}).url; e.target.innerHTML=u?`<a class="btn" href="${esc(u)}" target="_blank" rel="noopener">Tải tài liệu ngay</a>`:'<p style="margin:0;font-weight:600">Cảm ơn bạn! Tài liệu sẽ được gửi tới email trong ít phút.</p>'};
+function route(){const m=location.hash.match(/^#sach-(.+)$/);if(m&&byId(m[1]))showBook(m[1])}
+window.addEventListener('hashchange',route);
+
+renderHero();renderFeature();renderCats();renderGrid();renderRest();saveCart();route();
+}
+</script>
+</body>
+</html>
